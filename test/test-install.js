@@ -1,11 +1,15 @@
 'use strict'
 
 const { describe, it, afterEach, beforeEach } = require('mocha')
-const { rm, mkdtemp } = require('fs/promises')
+const { rm, mkdir, mkdtemp, readFile, writeFile } = require('fs/promises')
 const { createWriteStream } = require('fs')
 const assert = require('assert')
+const crypto = require('crypto')
+const http = require('http')
 const path = require('path')
 const os = require('os')
+const zlib = require('zlib')
+const tar = require('tar')
 const { pipeline: streamPipeline } = require('stream/promises')
 const requireInject = require('require-inject')
 const { FULL_TEST, platformTimeout } = require('./common')
@@ -50,6 +54,55 @@ describe('install', function () {
     assert.equal(statCalled, 2)
     if (/"pre" versions of node cannot be installed/.test(err.message)) {
       assert.ok(true)
+    }
+  })
+
+  it('download a tarball whose last bytes arrive late', async function () {
+    const version = '26.0.0'
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'node-gyp-test-'))
+    const headerDir = path.join(tmpDir, `node-v${version}`, 'include', 'node')
+    await mkdir(headerDir, { recursive: true })
+    // a small archive is not enough: tar must reach the end of the archive before the download ends
+    const header = '// node.h\n'.repeat(100000)
+    await writeFile(path.join(headerDir, 'node.h'), header)
+    await tar.create({ file: path.join(tmpDir, 'headers.tar'), cwd: tmpDir }, [`node-v${version}`])
+
+    const tarball = zlib.gzipSync(await readFile(path.join(tmpDir, 'headers.tar')))
+    const nodeLib = Buffer.from('node.lib')
+    const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex')
+    const shasums = [
+      `${sha256(tarball)}  node-v${version}-headers.tar.gz`,
+      ...['win-arm64', 'win-x64', 'win-x86'].map((dir) => `${sha256(nodeLib)}  ${dir}/node.lib`)
+    ].join('\n')
+
+    const server = http.createServer((req, res) => {
+      if (req.url.endsWith('.tar.gz')) {
+        // hold back the gzip trailer, like a slow connection
+        res.writeHead(200, { 'content-length': tarball.length })
+        res.write(tarball.subarray(0, -8))
+        setTimeout(() => res.end(tarball.subarray(-8)), 200)
+      } else if (req.url.endsWith('.lib')) {
+        res.end(nodeLib)
+      } else {
+        res.end(shasums)
+      }
+    })
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+    try {
+      const prog = gyp()
+      prog.parseArgv([])
+      prog.devDir = path.join(tmpDir, 'devDir')
+      prog.opts.target = version
+      prog.opts['dist-url'] = `http://127.0.0.1:${server.address().port}`
+
+      await install(prog, [])
+
+      const installed = await readFile(path.join(prog.devDir, version, 'include', 'node', 'node.h'), 'utf8')
+      assert.strictEqual(installed, header)
+    } finally {
+      await new Promise((resolve) => server.close(resolve))
+      await rm(tmpDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 })
     }
   })
 
