@@ -1,5 +1,12 @@
 # Changelog
 
+## [13.2.1](https://github.com/nodejs/node-gyp/compare/v13.2.0...v13.2.1) (2026-12-09)
+
+
+### Core
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([a92cc1c](https://github.com/nodejs/node-gyp/commit/a92cc1c755e6fcc304efaf69170f1123f143e185))
+
 ## [13.2.0](https://github.com/nodejs/node-gyp/compare/v13.1.0...v13.2.0) (2026-12-08)
 
 
