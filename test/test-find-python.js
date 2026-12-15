@@ -71,7 +71,7 @@ describe('find-python', function () {
         poison(f, 'execFile')
         assert.strictEqual(program, '/path/python')
         assert.ok(/sys\.version_info/.test(args[1]))
-        return [null, '3.9.1']
+        return [null, '3.11.1']
       }
       assert.strictEqual(program, process.platform === 'win32' ? '"python"' : 'python')
       assert.ok(/sys\.executable/.test(args[1]))
@@ -151,7 +151,7 @@ describe('find-python', function () {
         throw new Error('not found')
       } else if (/sys\.version_info/.test(args[args.length - 1])) {
         if (program === 'Z:\\snake.exe') {
-          return [null, '3.9.0']
+          return [null, '3.11.0']
         } else {
           assert.fail()
         }
@@ -177,7 +177,7 @@ describe('find-python', function () {
         throw new Error('not found')
       } else if (program === expectedProgram &&
                  /sys\.version_info/.test(args[args.length - 1])) {
-        return [null, '3.7.3']
+        return [null, '3.11.3']
       } else {
         assert.fail()
       }
