@@ -38,16 +38,19 @@ describe('find-python', function () {
   it('find python - encoding', async function () {
     const found = await PythonFinder.findPython(null)
     const testFolderPath = fs.mkdtempSync(path.join(os.tmpdir(), 'test-ü-'))
-    const testFilePath = path.join(testFolderPath, 'python.exe')
+    // Link the whole install directory, since a lone python.exe moved away
+    // from its DLLs and standard library may fail to start.
+    const testLinkPath = path.join(testFolderPath, 'python')
+    const testFilePath = path.join(testLinkPath, path.basename(found))
     after(function () {
       try {
-        fs.unlinkSync(testFilePath)
+        fs.unlinkSync(testLinkPath)
         fs.rmdirSync(testFolderPath)
       } catch {}
     })
 
     try {
-      fs.symlinkSync(found, testFilePath)
+      fs.symlinkSync(path.dirname(found), testLinkPath, 'junction')
     } catch (err) {
       switch (err.code) {
         case 'EPERM':
