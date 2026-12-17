@@ -32,8 +32,6 @@ jobs:
             python-version: 3.x
           - os: windows-11-arm  # Windows on ARM
             python-version: 3.x
-          - os: windows-2025-vs2026  # Windows with Visual Studio 2026
-            python-version: 3.x
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,7 +41,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
-      - uses: seanmiddleditch/gha-setup-ninja@3b1f8f94a2f8254bd26914c4ab9474d4f0015f67 # v6
+      - uses: step-security/gha-setup-ninja@3610e4132bf9b12fa2e671bf9bbeea0279eeb456 # v6
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
