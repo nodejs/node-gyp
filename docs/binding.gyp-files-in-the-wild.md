@@ -36,7 +36,6 @@ To add to this page, just add the link to the project's `binding.gyp` file below
  * [node-cryptopp](https://github.com/BatikhSouri/node-cryptopp/blob/master/binding.gyp)
  * [topcube](https://github.com/creationix/topcube/blob/master/binding.gyp)
  * [node-osmium](https://github.com/osmcode/node-osmium/blob/master/binding.gyp)
- * [node-osrm](https://github.com/DennisOSRM/node-osrm)
  * [node-oracle](https://github.com/joeferner/node-oracle/blob/master/binding.gyp)
  * [node-oracledb](https://github.com/oracle/node-oracledb/blob/main/binding.gyp)
  * [node-process-list](https://github.com/ReklatsMasters/node-process-list/blob/master/binding.gyp)
