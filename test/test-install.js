@@ -18,7 +18,9 @@ const install = require('../lib/install')
 const { download } = require('../lib/download')
 
 describe('install', function () {
-  it('EACCES retry once', async () => {
+  // stat always throws EACCES, so a test that reaches fs.stat fails unless it
+  // expects that. The -pre guard returns before stat.
+  function installWithStat (opts) {
     let statCalled = 0
     const mockInstall = requireInject('../lib/install', {
       'graceful-fs': {
@@ -34,14 +36,27 @@ describe('install', function () {
     })
     const Gyp = {
       devDir: __dirname,
-      opts: {
-        ensure: true
-      },
+      opts,
       commands: {
         install: (...args) => mockInstall(Gyp, ...args),
         remove: async () => {}
       }
     }
+    return {
+      Gyp,
+      statCalled: () => statCalled
+    }
+  }
+
+  it('EACCES retry once', async () => {
+    // A release version, so a -pre process.version still reaches fs.stat.
+    // eaccesFallback prepends --node_gyp_internal_noretry and processRelease
+    // only treats argv[0] as a version, so the version has to stay on
+    // opts.target to survive the retry.
+    const { Gyp, statCalled } = installWithStat({
+      ensure: true,
+      target: '26.0.0'
+    })
 
     let err
     try {
@@ -51,10 +66,32 @@ describe('install', function () {
     }
 
     assert.ok(err)
-    assert.equal(statCalled, 2)
-    if (/"pre" versions of node cannot be installed/.test(err.message)) {
-      assert.ok(true)
-    }
+    assert.strictEqual(err.code, 'EACCES')
+    assert.strictEqual(statCalled(), 2)
+  })
+
+  it('pre version without nodedir throws before stat', async () => {
+    const { Gyp, statCalled } = installWithStat({
+      ensure: true,
+      target: '26.15.2-pre'
+    })
+
+    await assert.rejects(
+      Gyp.commands.install([]),
+      /"pre" versions of node cannot be installed/
+    )
+    assert.strictEqual(statCalled(), 0)
+  })
+
+  it('pre version with nodedir skips install', async () => {
+    const { Gyp, statCalled } = installWithStat({
+      ensure: true,
+      target: '26.15.2-pre',
+      nodedir: __dirname
+    })
+
+    await Gyp.commands.install([])
+    assert.strictEqual(statCalled(), 0)
   })
 
   it('download a tarball whose last bytes arrive late', async function () {
