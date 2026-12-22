@@ -1,5 +1,37 @@
 # Changelog
 
+## [13.3.0](https://github.com/nodejs/node-gyp/compare/v13.2.0...v13.3.0) (2026-12-22)
+
+
+### Features
+
+* update required Python currently supported versions ([4ec5572](https://github.com/nodejs/node-gyp/commit/4ec5572ad84f72624a0af0a3348cada1670e908a))
+
+
+### Bug Fixes
+
+* include stderr when a Python check fails ([#3405](https://github.com/nodejs/node-gyp/issues/3405)) ([3cd97fc](https://github.com/nodejs/node-gyp/commit/3cd97fcc9cd0d05b97738dd1a935c8c153872060))
+
+
+### Core
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([a92cc1c](https://github.com/nodejs/node-gyp/commit/a92cc1c755e6fcc304efaf69170f1123f143e185))
+
+
+### Tests
+
+* exercise EACCES retry on pre-release Node ([#3413](https://github.com/nodejs/node-gyp/issues/3413)) ([15b8862](https://github.com/nodejs/node-gyp/commit/15b88625f34f017914679d44bf8a867647bdba35))
+
+
+### Doc
+
+* fix dead links in binding.gyp-files-in-the-wild ([#3412](https://github.com/nodejs/node-gyp/issues/3412)) ([71eb2e6](https://github.com/nodejs/node-gyp/commit/71eb2e69aa500eaf863027bb5e1987bee9ad9fa9))
+
+
+### Miscellaneous
+
+* **ci:** test on python: ["3.11", "3.13", "3.15"] ([#3407](https://github.com/nodejs/node-gyp/issues/3407)) ([f027e4b](https://github.com/nodejs/node-gyp/commit/f027e4b41890678acc0cbb652e75b9a3b48b9726))
+
 ## [13.2.0](https://github.com/nodejs/node-gyp/compare/v13.1.0...v13.2.0) (2026-12-08)
 
 
