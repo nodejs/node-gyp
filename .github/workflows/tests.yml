@@ -140,7 +140,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
-      - uses: seanmiddleditch/gha-setup-ninja@3b1f8f94a2f8254bd26914c4ab9474d4f0015f67 # v6
       - name: Install wasi-sdk (Windows)
         shell: pwsh
         if: runner.os == 'Windows'
@@ -171,7 +170,7 @@ jobs:
       - name: Install Dependencies
         run: |
           npm install
-          pip install pytest
+          pip install ninja pytest
       - name: Set Windows Env
         if: runner.os == 'Windows'
         run: |
