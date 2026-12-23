@@ -18,8 +18,6 @@ jobs:
             python-version: 3.x
           - os: windows-11-arm  # Windows on ARM
             python-version: 3.x
-          - os: windows-2025-vs2026  # Windows with Visual Studio 2026
-            python-version: 3.x
 
     runs-on: ${{ matrix.os }}
     steps:

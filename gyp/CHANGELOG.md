@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/nodejs/gyp-next/compare/v0.22.4...v0.23.0) (2026-12-15)
+
+
+### Features
+
+* drop dependency on `packaging` library ([#374](https://github.com/nodejs/gyp-next/issues/374)) ([91cac60](https://github.com/nodejs/gyp-next/commit/91cac6024ea8fc533b6cc030d4a678c0b75e9579))
+
 ## [0.22.4](https://github.com/nodejs/gyp-next/compare/v0.22.3...v0.22.4) (2026-10-20)
 
 
