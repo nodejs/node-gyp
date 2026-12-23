@@ -49,6 +49,11 @@
             '-undefined dynamic_lookup'
           ],
         },
+        'conditions': [
+          ['OS=="linux"', {
+            'ldflags': ['-Wl,-z,relro,-z,now'],
+          }],
+        ],
       }],
 
       ['_type=="static_library"', {
