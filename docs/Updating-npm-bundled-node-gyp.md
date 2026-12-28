@@ -1,6 +1,6 @@
 # Updating the npm-bundled version of node-gyp
 
-**Note: These instructions are (only) tested and known to work with npm 8 and older.**
+**Note: The Unix instructions below are tested and known to work with npm 8 and older. The Windows instructions for npm 7 and later are based on a working setup with npm 10.8.2.**
 
 **Note: These instructions will be undone if you reinstall or upgrade npm or node! For a more permanent (and simpler) solution, see [Force-npm-to-use-global-node-gyp.md](Force-npm-to-use-global-node-gyp.md). (npm 6 or older only!)**
 
@@ -43,29 +43,37 @@ If the command fails with a permissions error, please try `sudo` and then the co
 
 ## Windows
 
-Windows is a bit trickier, since `npm` might be installed in the "Program Files" directory, which needs admin privileges to modify current Windows. Therefore, run the following commands __inside a `cmd.exe` started with "Run as Administrator"__:
+For npm 7 and later, run the following commands in **PowerShell started with "Run as Administrator"** if Node.js is installed under a protected directory such as "Program Files":
 
-First, we need to find the location of `node`. If you don't already know the location that `node.exe` got installed to, then run:
-```bash
-$ where node
+```powershell
+$nodePath = Split-Path -Parent (Get-Command node).Path
+npm install --global --prefix "$nodePath\node_modules\npm" node-gyp@latest
 ```
 
-Now `cd` to the directory that `node.exe` is contained in e.g.:
-```bash
-$ cd "C:\Program Files\nodejs"
+The prefix points to npm's installation directory next to `node.exe`, so npm updates the copy of `node-gyp` that it uses internally.
+
+For npm versions older than 7, use the legacy instructions below in a `cmd.exe` started with "Run as Administrator" if Node.js is installed under a protected directory.
+
+First, find the location of `node.exe` if you do not already know it:
+
+```cmd
+where node
 ```
 
-If your npm version is ___7 or higher___, do:
-```bash
-cd node_modules\npm\node_modules\@npmcli\run-script
+Then change to the directory containing `node.exe`, for example:
+
+```cmd
+cd "C:\Program Files\nodejs"
 ```
 
-Else if your npm version is ___less than 7___, do:
-```bash
+Change to npm's lifecycle directory:
+
+```cmd
 cd node_modules\npm\node_modules\npm-lifecycle
 ```
 
 Finish by running:
-```bash
-$ npm install node-gyp@latest
+
+```cmd
+npm install node-gyp@latest
 ```
